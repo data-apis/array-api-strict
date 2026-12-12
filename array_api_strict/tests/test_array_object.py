@@ -469,6 +469,33 @@ def test_operators():
                     x.__imatmul__(y)
 
 
+def test_matmul_reflected_operator():
+    class LinearOperator:
+        def __rmatmul__(self, other):
+            return other
+
+    x = ones((2, 2))
+    assert x.__matmul__(LinearOperator()) is NotImplemented
+    assert (x @ LinearOperator()) is x
+
+
+def test_matmul_rejects_foreign_arrays():
+    class ForeignArray:
+        def __array_namespace__(self):
+            return np
+
+        def __rmatmul__(self, other):
+            pytest.fail("must not defer to a different array namespace")
+
+    x = ones((2, 2))
+    for other in (np.eye(2), np.float64(1), ForeignArray()):
+        with pytest.raises(TypeError, match="Expected Array or Python scalar"):
+            x @ other
+
+    with pytest.raises(ValueError, match="different devices"):
+        x @ ones((2, 2), device=Device("device1"))
+
+
 @pytest.mark.parametrize("op,dtypes", binary_op_dtypes.items())
 def test_binary_operators_numpy_scalars(op, dtypes):
     """
