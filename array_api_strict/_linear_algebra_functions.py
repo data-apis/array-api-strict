@@ -66,8 +66,8 @@ def vecdot(x1: Array, x2: Array, /, *, axis: int = -1) -> Array:
     if get_array_api_strict_flags()['api_version'] >= '2023.12':
         if axis >= 0:
             raise ValueError("axis must be negative in vecdot")
-        elif axis < min(-1, -x1.ndim, -x2.ndim):
-            raise ValueError("axis is out of bounds for x1 and x2")
+        elif axis < -min(x1.ndim, x2.ndim):
+            raise ValueError("axis is out of bounds for x1 or x2")
 
     if x1.device != x2.device:
         raise ValueError(f"Arrays from two different devices ({x1.device} and {x2.device}) can not be combined.")
