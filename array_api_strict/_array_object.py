@@ -815,6 +815,14 @@ class Array:
         """
         Performs the operation __matmul__.
         """
+        # Let non-array operators handle __rmatmul__, but do not allow a
+        # foreign array to coerce a strict array on the reflected path.
+        if (
+            type(other) not in (Array, bool, int, float, complex)
+            and not hasattr(other, "__array_namespace__")
+            and not hasattr(other, "__array__")
+        ):
+            return NotImplemented
         self._check_type_device(other)
         # matmul is not defined for scalars, but without this, we may get
         # the wrong error message from asarray.
