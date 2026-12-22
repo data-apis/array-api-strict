@@ -130,4 +130,4 @@ def isin(x1: Array | int, x2: Array | int, /, *, invert: bool = False) -> Array:
     # Call result type here just to raise on disallowed type combinations
     _result_type(x1.dtype, x2.dtype)
     # x1, x2 = Array._normalize_two_args(x1, x2)   # no need to change 0D -> 1D here
-    return Array._new(np.isin(x1._array, x2._array), device=x1.device)
+    return Array._new(np.isin(x1._array, x2._array, invert=invert), device=x1.device)
