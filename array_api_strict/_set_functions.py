@@ -56,15 +56,15 @@ def unique_all(x: Array, /) -> UniqueAllResult:
     inverse_indices = inverse_indices.reshape(x.shape)
     return UniqueAllResult(
         Array._new(values, device=x.device),
-        Array._new(indices, device=x.device),
-        Array._new(inverse_indices, device=x.device),
-        Array._new(counts, device=x.device),
+        Array._new_index(indices, device=x.device),
+        Array._new_index(inverse_indices, device=x.device),
+        Array._new_index(counts, device=x.device),
     )
 
 
 @requires_data_dependent_shapes
 def unique_counts(x: Array, /) -> UniqueCountsResult:
-    res = np.unique(
+    values, counts = np.unique(
         x._array,
         return_counts=True,
         return_index=False,
@@ -72,7 +72,8 @@ def unique_counts(x: Array, /) -> UniqueCountsResult:
         equal_nan=False,
     )
 
-    return UniqueCountsResult(*[Array._new(i, device=x.device) for i in res])
+    return UniqueCountsResult(Array._new(values, device=x.device),
+                              Array._new_index(counts, device=x.device))
 
 
 @requires_data_dependent_shapes
@@ -93,7 +94,7 @@ def unique_inverse(x: Array, /) -> UniqueInverseResult:
     # See https://github.com/numpy/numpy/issues/20638
     inverse_indices = inverse_indices.reshape(x.shape)
     return UniqueInverseResult(Array._new(values, device=x.device),
-                               Array._new(inverse_indices, device=x.device))
+                               Array._new_index(inverse_indices, device=x.device))
 
 
 @requires_data_dependent_shapes
