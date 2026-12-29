@@ -5,9 +5,9 @@
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="API Reference" href="api.html">
 
-    <link rel="shortcut icon" href="_static/favicon.png"><!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+    <link rel="shortcut icon" href="_static/favicon.png"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>array-api-strict documentation</title>
-      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=acfd86a5" />
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -280,14 +280,14 @@ libraries.</p>
 implementation of the array API standard. Only those functions and behaviors
 that are explicitly <em>required</em> by the standard are implemented. For example,
 most NumPy functions accept Python scalars as inputs:</p>
-<div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>
 <span class="go">0.0</span>
 </pre></div>
 </div>
 <p>However, the standard only specifies function inputs on <code class="docutils literal notranslate"><span class="pre">Array</span></code> objects. And
 indeed, some libraries, such as PyTorch, do not allow this:</p>
-<div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">torch</span>
+<div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">torch</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>
 <span class="gt">Traceback (most recent call last):</span>
   File <span class="nb">&quot;&lt;stdin&gt;&quot;</span>, line <span class="m">1</span>, in <span class="n">&lt;module&gt;</span>
@@ -295,7 +295,7 @@ indeed, some libraries, such as PyTorch, do not allow this:</p>
 </pre></div>
 </div>
 <p>In array-api-strict, this is also an error:</p>
-<div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">array_api_strict</span> <span class="k">as</span> <span class="nn">xp</span>
+<div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">array_api_strict</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xp</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">xp</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>
 <span class="gt">Traceback (most recent call last):</span>
 <span class="c">...</span>
@@ -388,8 +388,8 @@ this deviation may be tested with type checking. This <a class="reference extern
 in the future</a>.</p></li>
 </ol>
 </section>
-<section id="relationship-to-numpy-array-api">
-<span id="numpy-array-api"></span><h2>Relationship to <code class="docutils literal notranslate"><span class="pre">numpy.array_api</span></code><a class="headerlink" href="#relationship-to-numpy-array-api" title="Link to this heading">¶</a></h2>
+<section id="numpy-array-api">
+<span id="relationship-to-numpy-array-api"></span><h2>Relationship to <code class="docutils literal notranslate"><span class="pre">numpy.array_api</span></code><a class="headerlink" href="#numpy-array-api" title="Link to this heading">¶</a></h2>
 <p>Previously this implementation was available as <code class="docutils literal notranslate"><span class="pre">numpy.array_api</span></code>, but it was
 moved to a separate package for NumPy 2.0.</p>
 <p>The history of this repo prior to commit
@@ -460,7 +460,7 @@ was generated automatically from the numpy git history, using the following
 <li><a class="reference internal" href="#install">Install</a></li>
 <li><a class="reference internal" href="#rationale">Rationale</a></li>
 <li><a class="reference internal" href="#caveats">Caveats</a></li>
-<li><a class="reference internal" href="#relationship-to-numpy-array-api">Relationship to <code class="docutils literal notranslate"><span class="pre">numpy.array_api</span></code></a></li>
+<li><a class="reference internal" href="#numpy-array-api">Relationship to <code class="docutils literal notranslate"><span class="pre">numpy.array_api</span></code></a></li>
 </ul>
 </li>
 </ul>
