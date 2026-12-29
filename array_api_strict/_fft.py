@@ -267,18 +267,12 @@ def fftfreq(
     if dtype and not dtype in _real_floating_dtypes:
         raise ValueError(f"`dtype` must be a real floating-point type. Got {dtype=}.")
 
-    np_result = np.fft.fftfreq(n, d=d)
-    if dtype:
-        np_result = np_result.astype(dtype._np_dtype)
+    if dtype is None:
+        dtype = __array_namespace_info__().default_dtypes(device=device)["real floating"]
+    if not device_supports_dtype(device, dtype):
+        raise ValueError(f"Device {device!r} does not support dtype={dtype!r}.")
 
-    if not device_supports_dtype(device, DType(np_result.dtype)):
-        if dtype:
-            # user input unsupported
-            raise ValueError(f"Device {device!r} does not support dtype={dtype!r}.")
-
-        dt = __array_namespace_info__().default_dtypes(device=device)["real floating"]
-        np_result = np_result.astype(dt._np_dtype)
-
+    np_result = np.fft.fftfreq(n, d=d).astype(dtype._np_dtype, copy=False)
     return Array._new(np_result, device=device)
 
 @requires_extension('fft')
@@ -300,18 +294,12 @@ def rfftfreq(
     if dtype and not dtype in _real_floating_dtypes:
         raise ValueError(f"`dtype` must be a real floating-point type. Got {dtype=}.")
 
-    np_result = np.fft.rfftfreq(n, d=d)
-    if dtype:
-        np_result = np_result.astype(dtype._np_dtype)
+    if dtype is None:
+        dtype = __array_namespace_info__().default_dtypes(device=device)["real floating"]
+    if not device_supports_dtype(device, dtype):
+        raise ValueError(f"Device {device!r} does not support dtype={dtype!r}.")
 
-    if not device_supports_dtype(device, DType(np_result.dtype)):
-        if dtype:
-            # user input unsupported
-            raise ValueError(f"Device {device!r} does not support dtype={dtype!r}.")
-
-        dt = __array_namespace_info__().default_dtypes(device=device)["real floating"]
-        np_result = np_result.astype(dt._np_dtype)
-
+    np_result = np.fft.rfftfreq(n, d=d).astype(dtype._np_dtype, copy=False)
     return Array._new(np_result, device=device)
 
 @requires_extension('fft')

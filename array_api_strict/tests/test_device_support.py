@@ -50,6 +50,17 @@ def test_fft_default_dtype(func_name):
         func(3, device=device, dtype=xp.float64)
 
 
+@pytest.mark.parametrize("func_name", ("fftfreq", "rfftfreq"))
+def test_fft_default_dtype_when_float64_is_supported(func_name):
+    func = getattr(xp.fft, func_name)
+    device = xp.Device("device2")
+
+    # This device supports float64, but its default real dtype is float32.
+    res = func(4, device=device)
+    assert res.device == device
+    assert res.dtype == xp.float32
+    assert func(4, device=device, dtype=xp.float64).dtype == xp.float64
+
 class TestF32Device:
     @pytest.mark.parametrize("dtype_str", ["float64", "complex128"])
     def test_f64_raises(self, dtype_str):
