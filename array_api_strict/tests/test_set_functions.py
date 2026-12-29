@@ -17,3 +17,9 @@ def test_inverse_indices_shape(func, x):
     """
     out = func(x)
     assert out.inverse_indices.shape == x.shape
+
+
+def test_isin_invert():
+    x = xp.asarray([1, 2, 3])
+    excluded = xp.asarray([1, 3])
+    assert xp.all(xp.isin(x, excluded, invert=True) == xp.asarray([False, True, False]))
