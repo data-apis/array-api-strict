@@ -7,6 +7,7 @@ import numpy.linalg
 
 from ._array_object import Array
 from ._data_type_functions import finfo
+from ._devices import get_default_dtypes
 from ._dtypes import DType, _floating_dtypes, _numeric_dtypes, complex64, complex128
 from ._elementwise_functions import conj
 from ._flags import get_array_api_strict_flags, requires_api_version, requires_extension
@@ -284,7 +285,8 @@ def matrix_rank(x: Array, /, *, rtol: float | Array | None = None) -> Array:
         # Note: this is different from np.linalg.matrix_rank, which does not multiply
         # the tolerance by the largest singular value.
         tol = S.max(axis=-1, keepdims=True) * rtol_np[..., np.newaxis]
-    return Array._new(np.count_nonzero(S > tol, axis=-1), device=x.device)
+    dtype = get_default_dtypes(x.device)["integral"]._np_dtype
+    return Array._new(np.asarray(np.count_nonzero(S > tol, axis=-1), dtype=dtype), device=x.device)
 
 
 # Note: outer is the numpy top-level namespace, not np.linalg

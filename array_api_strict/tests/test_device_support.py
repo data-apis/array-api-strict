@@ -78,3 +78,47 @@ class TestF32Device:
         defaults = info.default_dtypes(device=cpu_device)
         assert defaults["real floating"] == xp.float64
         assert defaults["complex floating"] == xp.complex128
+
+
+@pytest.mark.parametrize("device", [xp.Device("no_x64"), xp.Device("device1"), xp.Device("no_float64"), xp.Device("device2"), xp.Device()])
+@pytest.mark.parametrize("name", ["argmax", "argmin", "nonzero", "count_nonzero", "searchsorted",
+                                 "argsort", "unique_all", "unique_counts", "unique_inverse", "matrix_rank"])
+def test_device_default_index_dtype(device, name):
+    import numpy as np
+
+    def assert_values(actual, expected):
+        reference = xp.asarray(expected, dtype=actual.dtype, device=device)
+        assert actual.shape == reference.shape
+        assert xp.all(actual == reference)
+
+    values = [1, 1, 3, 4]
+    x = xp.asarray(values, device=device, dtype=xp.int16)
+    default = xp.__array_namespace_info__().default_dtypes(device=device)
+    expected_dtype = default["indexing"]
+    if name == "searchsorted":
+        result = xp.searchsorted(x, xp.asarray([0, 1, 2, 5], device=device))
+        expected = np.searchsorted(values, [0, 1, 2, 5])
+    elif name == "matrix_rank":
+        result = xp.linalg.matrix_rank(xp.asarray([[1., 1.], [1., 1.]], device=device))
+        expected = 1
+        expected_dtype = default["integral"]
+    elif name in ("unique_all", "unique_counts", "unique_inverse"):
+        res = getattr(xp, name)(x)
+        assert res.values.dtype == x.dtype
+        assert res.values.device == device
+        assert_values(res.values, [1, 3, 4])
+        for attr in res._fields[1:]:
+            result = getattr(res, attr)
+            assert result.dtype == expected_dtype
+            assert result.device == device
+            assert_values(result, {"indices": [0, 2, 3], "inverse_indices": [0, 0, 1, 2], "counts": [2, 1, 1]}[attr])
+        return
+    else:
+        result = getattr(xp, name)(x)
+        expected = getattr(np, name)(values)
+        if name == "nonzero":
+            result, = result
+            expected, = expected
+    assert result.dtype == expected_dtype
+    assert result.device == device
+    assert_values(result, expected)

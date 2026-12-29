@@ -33,7 +33,7 @@ def argsort(
         normalised_axis = axis if axis >= 0 else x.ndim + axis
         max_i = x.shape[normalised_axis] - 1
         res = max_i - res
-    return Array._new(res, device=x.device)
+    return Array._new_index(res, device=x.device)
 
 
 # Note: the descending keyword argument is new in this function

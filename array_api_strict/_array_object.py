@@ -31,7 +31,7 @@ except ImportError:  # Python < 3.11
     from typing_extensions import Self
 
 from ._creation_functions import Undef, _undef, asarray
-from ._devices import CPU_DEVICE, Device, device_supports_dtype
+from ._devices import CPU_DEVICE, Device, device_supports_dtype, get_default_dtypes
 from ._dtypes import (
     DType,
     _all_dtypes,
@@ -105,6 +105,12 @@ class Array:
 
         obj._device = device
         return obj
+
+    @classmethod
+    def _new_index(cls, x: npt.NDArray[Any] | np.generic | int, /, device: Device) -> Array:
+        """Wrap an index result with the device's default indexing dtype."""
+        dtype = get_default_dtypes(device)["indexing"]._np_dtype
+        return cls._new(np.asarray(x, dtype=dtype), device=device)
 
     # Prevent Array() from working
     def __new__(cls, *args: object, **kwargs: object) -> Self:

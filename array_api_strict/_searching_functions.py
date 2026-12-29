@@ -20,7 +20,7 @@ def argmax(x: Array, /, *, axis: int | None = None, keepdims: bool = False) -> A
     """
     if x.dtype not in _real_numeric_dtypes:
         raise TypeError("Only real numeric dtypes are allowed in argmax")
-    return Array._new(np.asarray(np.argmax(x._array, axis=axis, keepdims=keepdims)), device=x.device)
+    return Array._new_index(np.argmax(x._array, axis=axis, keepdims=keepdims), device=x.device)
 
 
 def argmin(x: Array, /, *, axis: int | None = None, keepdims: bool = False) -> Array:
@@ -31,7 +31,7 @@ def argmin(x: Array, /, *, axis: int | None = None, keepdims: bool = False) -> A
     """
     if x.dtype not in _real_numeric_dtypes:
         raise TypeError("Only real numeric dtypes are allowed in argmin")
-    return Array._new(np.asarray(np.argmin(x._array, axis=axis, keepdims=keepdims)), device=x.device)
+    return Array._new_index(np.argmin(x._array, axis=axis, keepdims=keepdims), device=x.device)
 
 
 @requires_data_dependent_shapes
@@ -44,7 +44,7 @@ def nonzero(x: Array, /) -> tuple[Array, ...]:
     # Note: nonzero is disallowed on 0-dimensional arrays
     if x.ndim == 0:
         raise ValueError("nonzero is not allowed on 0-dimensional arrays")
-    return tuple(Array._new(i, device=x.device) for i in np.nonzero(x._array))
+    return tuple(Array._new_index(i, device=x.device) for i in np.nonzero(x._array))
 
 
 @requires_api_version('2024.12')
@@ -61,7 +61,7 @@ def count_nonzero(
     See its docstring for more information.
     """
     arr = np.count_nonzero(x._array, axis=axis, keepdims=keepdims)
-    return Array._new(np.asarray(arr), device=x.device)
+    return Array._new_index(arr, device=x.device)
 
 
 @requires_api_version('2023.12')
@@ -95,7 +95,7 @@ def searchsorted(
     # dependent. Should we error/warn if they are present?
 
     # x1 must be 1-D, but NumPy already requires this.
-    return Array._new(
+    return Array._new_index(
         np.searchsorted(x1._array, x2._array, side=side, sorter=np_sorter), 
         device=x1.device,
     )
