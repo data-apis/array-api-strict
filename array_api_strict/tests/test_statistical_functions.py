@@ -73,3 +73,33 @@ def test_cumprod_device():
     assert y.device == expected.device
     assert xp.all(y == expected)
 
+
+
+@pytest.mark.parametrize("func_name", ["std", "var"])
+@pytest.mark.parametrize(
+    "axis, correction, keepdims",
+    [
+        (None, 6, False),
+        (None, 7.5, False),
+        (0, 3, False),
+        (-1, 2, True),
+        ((0, 1), 6, False),
+    ],
+)
+def test_std_var_nan_without_degrees_of_freedom(func_name, axis, correction, keepdims):
+    # The standard requires NaN when M - correction <= 0
+    x = xp.asarray([[1.0, 2.0], [3.0, 4.0], [5.0, 7.0]], dtype=xp.float32)
+    func = getattr(xp, func_name)
+    with pytest.warns(RuntimeWarning):
+        res = func(x, axis=axis, correction=correction, keepdims=keepdims)
+    expected_shape = func(x, axis=axis, keepdims=keepdims).shape
+    assert res.shape == expected_shape
+    assert res.dtype == xp.float32
+    assert xp.all(xp.isnan(res))
+
+
+@pytest.mark.parametrize("func_name", ["std", "var"])
+def test_std_var_finite_with_degrees_of_freedom(func_name):
+    x = xp.asarray([[1.0, 2.0], [3.0, 4.0], [5.0, 7.0]])
+    res = getattr(xp, func_name)(x, axis=0, correction=2.5)
+    assert not xp.any(xp.isnan(res))
