@@ -26,8 +26,9 @@ def test_raises_on_invalid_types(func, args, kwargs):
 
 
 
-_axis_funcs = ["argmax", "argmin", "argsort", "cumulative_sum"]
+_axis_funcs = ["argmax", "argmin", "argsort", "cumulative_sum", "repeat"]
 _axes_funcs = ["all", "any", "count_nonzero", "max", "min", "prod", "squeeze", "sum"]
+_extra_args = {"repeat": (2,)}
 
 
 @pytest.mark.parametrize(
@@ -39,4 +40,4 @@ def test_raises_on_invalid_axis_for_0d_arrays(func_name, axis):
     """A valid axis must be on [-N, N), so no axis is valid for a 0-D array"""
     x = xp.asarray(1)
     with pytest.raises(IndexError):
-        getattr(xp, func_name)(x, axis=axis)
+        getattr(xp, func_name)(x, *_extra_args.get(func_name, ()), axis=axis)

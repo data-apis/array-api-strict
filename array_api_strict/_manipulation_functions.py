@@ -98,6 +98,8 @@ def repeat(
     else:
         raise TypeError("repeats must be an int or array")
 
+    _validate_axis(axis, x.ndim)
+
     if repeats.dtype == uint64:
         # NumPy does not allow uint64 because can't be cast down to x.dtype
         # with 'safe' casting. However, repeats values larger than 2**63 are
