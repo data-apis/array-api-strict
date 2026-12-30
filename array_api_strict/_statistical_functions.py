@@ -150,6 +150,24 @@ def prod(
     )
 
 
+def _nan_without_degrees_of_freedom(
+    res: Any, x: Array, axis: int | tuple[int, ...] | None, correction: float
+) -> Any:
+    # The standard requires NaN when M - correction <= 0, where M is the
+    # number of elements reduced over. NumPy returns inf instead.
+    if axis is None:
+        m = x.size
+    else:
+        axes = axis if isinstance(axis, tuple) else (axis,)
+        m = 1
+        for a in axes:
+            m *= x.shape[a]
+    res = np.asarray(res)
+    if m - correction <= 0:
+        res = np.full_like(res, np.nan)
+    return res
+
+
 def std(
     x: Array,
     /,
@@ -161,7 +179,9 @@ def std(
     # Note: the keyword argument correction is different here
     if x.dtype not in _real_floating_dtypes:
         raise TypeError("Only real floating-point dtypes are allowed in std")
-    return Array._new(np.std(x._array, axis=axis, ddof=correction, keepdims=keepdims), device=x.device)
+    res = np.std(x._array, axis=axis, ddof=correction, keepdims=keepdims)
+    res = _nan_without_degrees_of_freedom(res, x, axis, correction)
+    return Array._new(res, device=x.device)
 
 
 def sum(
@@ -193,4 +213,6 @@ def var(
     # Note: the keyword argument correction is different here
     if x.dtype not in _real_floating_dtypes:
         raise TypeError("Only real floating-point dtypes are allowed in var")
-    return Array._new(np.var(x._array, axis=axis, ddof=correction, keepdims=keepdims), device=x.device)
+    res = np.var(x._array, axis=axis, ddof=correction, keepdims=keepdims)
+    res = _nan_without_degrees_of_freedom(res, x, axis, correction)
+    return Array._new(res, device=x.device)
