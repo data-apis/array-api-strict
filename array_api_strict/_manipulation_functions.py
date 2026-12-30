@@ -5,6 +5,7 @@ from ._creation_functions import asarray
 from ._data_type_functions import astype, result_type
 from ._dtypes import _integer_dtypes, int64, uint64
 from ._flags import get_array_api_strict_flags, requires_api_version
+from ._helpers import _validate_axis
 
 
 # Note: the function name is different here
@@ -159,6 +160,7 @@ def squeeze(x: Array, /, axis: int | tuple[int, ...]) -> Array:
             "squeeze(..., axis=None is not supported. See "
             "https://github.com/data-apis/array-api/pull/100 for a discussion."
         )
+    _validate_axis(axis, x.ndim)
     return Array._new(np.squeeze(x._array, axis=axis), device=x.device)
 
 

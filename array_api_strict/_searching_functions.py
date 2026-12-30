@@ -9,7 +9,7 @@ from ._flags import (
     requires_api_version,
     requires_data_dependent_shapes,
 )
-from ._helpers import _maybe_normalize_py_scalars
+from ._helpers import _maybe_normalize_py_scalars, _validate_axis
 
 
 def argmax(x: Array, /, *, axis: int | None = None, keepdims: bool = False) -> Array:
@@ -20,6 +20,7 @@ def argmax(x: Array, /, *, axis: int | None = None, keepdims: bool = False) -> A
     """
     if x.dtype not in _real_numeric_dtypes:
         raise TypeError("Only real numeric dtypes are allowed in argmax")
+    _validate_axis(axis, x.ndim)
     return Array._new_index(np.argmax(x._array, axis=axis, keepdims=keepdims), device=x.device)
 
 
@@ -31,6 +32,7 @@ def argmin(x: Array, /, *, axis: int | None = None, keepdims: bool = False) -> A
     """
     if x.dtype not in _real_numeric_dtypes:
         raise TypeError("Only real numeric dtypes are allowed in argmin")
+    _validate_axis(axis, x.ndim)
     return Array._new_index(np.argmin(x._array, axis=axis, keepdims=keepdims), device=x.device)
 
 
@@ -60,6 +62,7 @@ def count_nonzero(
 
     See its docstring for more information.
     """
+    _validate_axis(axis, x.ndim)
     arr = np.count_nonzero(x._array, axis=axis, keepdims=keepdims)
     return Array._new_index(arr, device=x.device)
 

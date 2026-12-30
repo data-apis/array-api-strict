@@ -6,6 +6,7 @@ import numpy.typing as npt
 from ._array_object import Array
 from ._dtypes import _numeric_dtypes
 from ._flags import requires_api_version
+from ._helpers import _validate_axis
 
 
 def all(
@@ -20,6 +21,7 @@ def all(
 
     See its docstring for more information.
     """
+    _validate_axis(axis, x.ndim)
     return Array._new(np.asarray(np.all(x._array, axis=axis, keepdims=keepdims)), device=x.device)
 
 
@@ -35,6 +37,7 @@ def any(
 
     See its docstring for more information.
     """
+    _validate_axis(axis, x.ndim)
     return Array._new(np.asarray(np.any(x._array, axis=axis, keepdims=keepdims)), device=x.device)
 
 
