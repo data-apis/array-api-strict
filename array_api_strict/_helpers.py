@@ -1,5 +1,7 @@
 """Private helper routines."""
 
+import numpy as np
+
 from ._array_object import Array
 from ._dtypes import _dtype_categories
 from ._flags import get_array_api_strict_flags
@@ -44,3 +46,17 @@ def _maybe_normalize_py_scalars(
             raise TypeError(f"Only {dtype_category} dtypes are allowed in {func_name}(...). "
                             f"Got {x1.dtype} and {x2.dtype}.")
     return x1, x2
+
+
+def _validate_axis(axis: int | tuple[int, ...] | None, ndim: int) -> None:
+    """Raise if ``axis`` is not a valid axis (or tuple of axes) for ``ndim``.
+
+    The standard requires a valid axis to be on the interval ``[-N, N)``.
+    NumPy reductions and a few other functions accept ``axis=0`` and
+    ``axis=-1`` for 0-D arrays, so check before calling them.
+    """
+    if axis is None:
+        return
+    for a in axis if isinstance(axis, tuple) else (axis,):
+        if not -ndim <= a < ndim:
+            raise np.exceptions.AxisError(a, ndim)

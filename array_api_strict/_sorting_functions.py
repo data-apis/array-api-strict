@@ -4,6 +4,7 @@ import numpy as np
 
 from ._array_object import Array
 from ._dtypes import _real_numeric_dtypes
+from ._helpers import _validate_axis
 
 
 # Note: the descending keyword argument is new in this function
@@ -17,6 +18,7 @@ def argsort(
     """
     if x.dtype not in _real_numeric_dtypes:
         raise TypeError("Only real numeric dtypes are allowed in argsort")
+    _validate_axis(axis, x.ndim)
     # Note: this keyword argument is different, and the default is different.
     kind: Literal["stable", "quicksort"] = "stable" if stable else "quicksort"
     if not descending:

@@ -15,6 +15,7 @@ from ._dtypes import (
     float32,
 )
 from ._flags import get_array_api_strict_flags, requires_api_version
+from ._helpers import _validate_axis
 from ._manipulation_functions import concat
 
 
@@ -29,6 +30,7 @@ def cumulative_sum(
 ) -> Array:
     if x.dtype not in _numeric_dtypes:
         raise TypeError("Only numeric dtypes are allowed in cumulative_sum")
+    _validate_axis(axis, x.ndim)
 
     # TODO: The standard is not clear about what should happen when x.ndim == 0.
     if axis is None:
@@ -85,6 +87,7 @@ def max(
 ) -> Array:
     if x.dtype not in _real_numeric_dtypes:
         raise TypeError("Only real numeric dtypes are allowed in max")
+    _validate_axis(axis, x.ndim)
     return Array._new(np.max(x._array, axis=axis, keepdims=keepdims), device=x.device)
 
 
@@ -116,6 +119,7 @@ def min(
 ) -> Array:
     if x.dtype not in _real_numeric_dtypes:
         raise TypeError("Only real numeric dtypes are allowed in min")
+    _validate_axis(axis, x.ndim)
     return Array._new(np.min(x._array, axis=axis, keepdims=keepdims), device=x.device)
 
 
@@ -142,6 +146,7 @@ def prod(
 ) -> Array:
     if x.dtype not in _numeric_dtypes:
         raise TypeError("Only numeric dtypes are allowed in prod")
+    _validate_axis(axis, x.ndim)
 
     np_dtype = _np_dtype_sumprod(x, dtype)
     return Array._new(
@@ -174,6 +179,7 @@ def sum(
 ) -> Array:
     if x.dtype not in _numeric_dtypes:
         raise TypeError("Only numeric dtypes are allowed in sum")
+    _validate_axis(axis, x.ndim)
 
     np_dtype = _np_dtype_sumprod(x, dtype)
     return Array._new(
