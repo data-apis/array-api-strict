@@ -57,6 +57,16 @@ def test_vecdot_2023_12():
     assert xp.linalg.vecdot(a, b, axis=-2).shape == (2, 3, 5)
     assert xp.linalg.vecdot(a, b, axis=-3).shape == (2, 4, 5)
 
+@pytest.mark.parametrize('shapes', [((1, 3), (3,)), ((3,), (1, 3))])
+def test_vecdot_axis_before_broadcasting(shapes):
+    set_array_api_strict_flags(api_version='2023.12')
+    a, b = map(xp.ones, shapes)
+
+    # Broadcasting would add a matching size-one axis to the vector.
+    with pytest.raises(ValueError, match="out of bounds"):
+        xp.vecdot(a, b, axis=-2)
+    assert xp.vecdot(a, b, axis=-1).shape == (1,)
+
 @pytest.mark.parametrize('api_version', ['2021.12', '2022.12', '2023.12'])
 def test_cross(api_version):
     # This test tests everything that should be the same across all supported
