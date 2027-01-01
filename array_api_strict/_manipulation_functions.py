@@ -145,6 +145,16 @@ def roll(
         raise TypeError(
             f"`shift` can only be an int or a tuple, got {type(shift)=} instead."
         )
+    # Note: NumPy broadcasts a tuple shift against axis, and adds up all the
+    # shifts when axis is an int or None. The standard requires a tuple of
+    # axes of the same length.
+    if isinstance(shift, tuple) and (
+        not isinstance(axis, tuple) or len(axis) != len(shift)
+    ):
+        raise ValueError(
+            "If `shift` is a tuple, `axis` must be a tuple of the same length, "
+            f"got {shift=} and {axis=}."
+        )
     return Array._new(np.roll(x._array, shift, axis=axis), device=x.device)
 
 

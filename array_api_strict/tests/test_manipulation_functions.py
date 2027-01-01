@@ -3,7 +3,7 @@ from numpy.testing import assert_raises
 
 from .._creation_functions import asarray
 from .._dtypes import float64, int8
-from .._manipulation_functions import concat, reshape, stack
+from .._manipulation_functions import concat, reshape, roll, stack
 
 
 def test_concat_errors():
@@ -15,6 +15,24 @@ def test_concat_errors():
 def test_stack_errors():
     assert_raises(TypeError, lambda: stack([asarray([1, 1], dtype=int8),
                                             asarray([2, 2], dtype=float64)]))
+
+
+def test_roll_tuple_shift_needs_matching_axis():
+    x = asarray(np.arange(6).reshape((2, 3)))
+    assert_raises(ValueError, lambda: roll(x, (1, 2)))
+    assert_raises(ValueError, lambda: roll(x, (1, 2), axis=0))
+    assert_raises(ValueError, lambda: roll(x, (1,), axis=(0, 1)))
+    assert_raises(ValueError, lambda: roll(x, (1, 2), axis=(0,)))
+
+    # A tuple shift with a tuple axis of the same length is fine, and so is
+    # an int shift with any axis.
+    np.testing.assert_array_equal(
+        roll(x, (1, 2), axis=(0, 1))._array, np.roll(x._array, (1, 2), axis=(0, 1))
+    )
+    np.testing.assert_array_equal(
+        roll(x, 1, axis=(0, 1))._array, np.roll(x._array, 1, axis=(0, 1))
+    )
+    np.testing.assert_array_equal(roll(x, 1)._array, np.roll(x._array, 1))
 
 
 def test_reshape_copy():
