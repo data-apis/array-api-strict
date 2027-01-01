@@ -30,7 +30,11 @@ def cumulative_sum(
     if x.dtype not in _numeric_dtypes:
         raise TypeError("Only numeric dtypes are allowed in cumulative_sum")
 
-    # TODO: The standard is not clear about what should happen when x.ndim == 0.
+    # The 2024.12 revision of the standard says that x should have at least one
+    # dimension, as it does for cumulative_prod.
+    if x.ndim == 0 and get_array_api_strict_flags()['api_version'] >= '2024.12':
+        raise ValueError("Only ndim >= 1 arrays are allowed in cumulative_sum")
+
     if axis is None:
         if x.ndim > 1:
             raise ValueError("axis must be specified in cumulative_sum for more than one dimension")

@@ -66,6 +66,27 @@ def test_cumsum_device():
     assert xp.all(y == expected)
 
 
+def test_cumulative_sum_rejects_0d():
+    # The 2024.12 standard says that x should have one or more dimensions,
+    # as cumulative_prod already checks.
+    x = xp.asarray(3)
+    for kwargs in [{}, {"axis": 0}, {"axis": -1}, {"include_initial": True}]:
+        with pytest.raises(ValueError):
+            xp.cumulative_sum(x, **kwargs)
+        with pytest.raises(ValueError):
+            xp.cumulative_prod(x, **kwargs)
+
+    # 2023.12 says nothing about 0-D inputs, so the NumPy behaviour is kept
+    with ArrayAPIStrictFlags(api_version='2023.12'):
+        y = xp.cumulative_sum(x)
+        assert y.shape == (1,)
+        assert int(y[0]) == 3
+
+    # 1-D inputs are unchanged
+    y = xp.cumulative_sum(xp.asarray([1, 2, 3]), include_initial=True)
+    assert xp.all(y == xp.asarray([0, 1, 3, 6]))
+
+
 def test_cumprod_device():
     x = xp.arange(1, 4, device=xp.Device('device1'))
     y = xp.cumulative_prod(x, include_initial=True)
