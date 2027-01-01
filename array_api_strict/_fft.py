@@ -18,6 +18,14 @@ from ._flags import requires_extension
 from ._info import __array_namespace_info__
 
 
+def _check_s_axes(s: Sequence[int] | None, axes: Sequence[int] | None, func_name: str) -> None:
+    # Note: NumPy only gives a DeprecationWarning when s is passed without
+    # axes, and then transforms the first len(s) axes. The standard requires
+    # axes when s is given.
+    if s is not None and axes is None:
+        raise ValueError(f"`axes` must be given when `s` is given in {func_name}")
+
+
 @requires_extension('fft')
 def fft(
     x: Array,
@@ -80,6 +88,7 @@ def fftn(
     """
     if x.dtype not in _complex_floating_dtypes:
         raise TypeError("Only complex floating-point dtypes are allowed in fftn")
+    _check_s_axes(s, axes, "fftn")
     res = Array._new(np.fft.fftn(x._array, s=s, axes=axes, norm=norm), device=x.device)
     # Note: np.fft functions improperly upcast float32 and complex64 to
     # complex128
@@ -103,6 +112,7 @@ def ifftn(
     """
     if x.dtype not in _complex_floating_dtypes:
         raise TypeError("Only complex floating-point dtypes are allowed in ifftn")
+    _check_s_axes(s, axes, "ifftn")
     res = Array._new(np.fft.ifftn(x._array, s=s, axes=axes, norm=norm), device=x.device)
     # Note: np.fft functions improperly upcast float32 and complex64 to
     # complex128
@@ -172,6 +182,7 @@ def rfftn(
     """
     if x.dtype not in _real_floating_dtypes:
         raise TypeError("Only real floating-point dtypes are allowed in rfftn")
+    _check_s_axes(s, axes, "rfftn")
     res = Array._new(np.fft.rfftn(x._array, s=s, axes=axes, norm=norm), device=x.device)
     # Note: np.fft functions improperly upcast float32 and complex64 to
     # complex128
@@ -195,6 +206,7 @@ def irfftn(
     """
     if x.dtype not in _complex_floating_dtypes:
         raise TypeError("Only complex floating-point dtypes are allowed in irfftn")
+    _check_s_axes(s, axes, "irfftn")
     res = Array._new(np.fft.irfftn(x._array, s=s, axes=axes, norm=norm), device=x.device)
     # Note: np.fft functions improperly upcast float32 and complex64 to
     # complex128
