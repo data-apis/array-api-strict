@@ -132,3 +132,17 @@ def test_cross_2023_12():
     pytest.raises(IndexError, lambda: xp.linalg.cross(a, b, axis=-5))
 
     assert xp.linalg.cross(a, b, axis=-1).shape == (2, 4, 5, 3)
+
+
+@pytest.mark.parametrize('tensordot', [xp.tensordot, xp.linalg.tensordot])
+def test_tensordot_negative_int_axes(tensordot):
+    a = xp.ones((2, 3))
+    b = xp.ones((3, 4))
+
+    pytest.raises(ValueError, lambda: tensordot(a, b, axes=-1))
+    pytest.raises(ValueError, lambda: tensordot(a, b, axes=-2))
+
+    assert tensordot(a, b, axes=0).shape == (2, 3, 3, 4)
+    assert tensordot(a, b, axes=1).shape == (2, 4)
+    # Negative axes are fine inside the tuple form
+    assert tensordot(a, b, axes=((-1,), (0,))).shape == (2, 4)

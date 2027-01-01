@@ -49,6 +49,11 @@ def tensordot(
     if x1.device != x2.device:
         raise ValueError(f"Arrays from two different devices ({x1.device} and {x2.device}) can not be combined.")
 
+    # Note: np.tensordot treats a negative integer axes like axes=0 and
+    # returns the outer product. The standard requires it to be nonnegative.
+    if isinstance(axes, int) and axes < 0:
+        raise ValueError(f"An integer `axes` must be nonnegative, got {axes=}.")
+
     return Array._new(np.tensordot(x1._array, x2._array, axes=axes), device=x1.device)
 
 # Note: this function is new in the array API spec. Unlike transpose, it only
