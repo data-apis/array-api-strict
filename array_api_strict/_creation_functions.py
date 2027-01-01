@@ -388,6 +388,11 @@ def meshgrid(*arrays: Array, indexing: Literal["xy", "ij"] = "xy") -> tuple[Arra
     if len({a.device for a in arrays}) > 1:
         raise ValueError("meshgrid inputs must all be on the same device")
 
+    # Note: unlike np.meshgrid, which flattens its inputs, only
+    # one-dimensional inputs are allowed
+    if any(a.ndim != 1 for a in arrays):
+        raise ValueError("meshgrid inputs must all be one-dimensional")
+
     # arrays is allowed to be empty
     if arrays:
         device = arrays[0].device
