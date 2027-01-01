@@ -325,3 +325,21 @@ def test_clip_none():
 
     y[1] = 42
     assert x[1] == 2
+
+
+def test_nextafter_requires_the_same_dtype():
+    x32 = asarray([1.0], dtype=array_api_strict.float32)
+    x64 = asarray([2.0], dtype=array_api_strict.float64)
+
+    with pytest.raises(TypeError):
+        array_api_strict.nextafter(x32, x64)
+    with pytest.raises(TypeError):
+        array_api_strict.nextafter(x64, x32)
+
+    # Same dtypes, and a Python float, which takes the dtype of the array
+    for res in [
+        array_api_strict.nextafter(x32, asarray([2.0], dtype=array_api_strict.float32)),
+        array_api_strict.nextafter(x32, 2.0),
+    ]:
+        assert res.dtype == array_api_strict.float32
+        assert res._array[0] == np.nextafter(np.float32(1.0), np.float32(2.0))
