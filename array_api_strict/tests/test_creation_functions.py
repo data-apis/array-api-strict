@@ -252,6 +252,20 @@ def test_meshgrid_dtype_errors():
     assert_raises(ValueError, lambda: meshgrid(asarray([1.], dtype=float32), asarray([1.], dtype=float64)))
 
 
+def test_meshgrid_ndim_errors():
+    # The standard only allows one-dimensional inputs. np.meshgrid flattens
+    # other inputs, so the outputs wouldn't have rank len(arrays).
+    x = asarray([1., 2.])
+    assert_raises(ValueError, lambda: meshgrid(asarray(1.)))
+    assert_raises(ValueError, lambda: meshgrid(asarray([[1., 2.], [3., 4.]])))
+    assert_raises(ValueError, lambda: meshgrid(x, asarray(1.)))
+    assert_raises(ValueError, lambda: meshgrid(x, asarray([[1., 2.]]), indexing="ij"))
+
+    # One-dimensional inputs still work
+    X, Y = meshgrid(x, asarray([1., 2., 3.]))
+    assert X.shape == Y.shape == (3, 2)
+
+
 
 def _full(a, *args, **kwds):
     return full(a, *args, fill_value=42.0, **kwds)
