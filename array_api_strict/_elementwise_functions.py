@@ -32,6 +32,14 @@ def _binary_ufunc_proto(x1, x2, dtype_category, func_name, np_func):
         )
     # Call result type here just to raise on disallowed type combinations
     _result_type(x1.dtype, x2.dtype)
+    # Note: np.nextafter promotes its inputs, so a float32 x1 with a float64
+    # x2 gives the next float64 value in float64. The standard requires the
+    # result to have the dtype of x1, and casting x2 down could change the
+    # direction of the step, so require the same dtype.
+    if func_name == "nextafter" and x1.dtype != x2.dtype:
+        raise TypeError(
+            f"x1 and x2 must have the same dtype in nextafter, got {x1.dtype} and {x2.dtype}."
+        )
     x1, x2 = Array._normalize_two_args(x1, x2)
     return Array._new(np_func(x1._array, x2._array), device=x1.device)
 
